@@ -127,7 +127,7 @@
                 <button id="clear-history-button" class="text-button" type="button" hidden>履歴をすべて消す</button>
             </section>
 
-            <p id="app-version" class="app-version"></p>
+            <p class="app-version-wrap"><button id="app-version" class="app-version" type="button" aria-label="これまでの変更を見る"></button></p>
         </div>
     </main>
 
@@ -208,6 +208,19 @@
                 <button id="cd-revert" class="cd-action" type="button">開いたときの色に戻す</button>
                 <button id="cd-reset" class="cd-action" type="button">プリセットの色に戻す</button>
             </div>
+        </div>
+    </dialog>
+
+    <!-- これまでの変更 -->
+    <dialog id="changelog-dialog" class="color-dialog" aria-labelledby="cl-title">
+        <div class="cd-inner">
+            <div class="cd-head">
+                <h2 id="cl-title">これまでの変更</h2>
+                <button id="cl-close" class="cd-close" type="button" aria-label="閉じる">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div id="cl-list" class="cl-list"></div>
         </div>
     </dialog>
 

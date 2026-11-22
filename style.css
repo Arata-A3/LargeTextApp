@@ -851,12 +851,57 @@ textarea::placeholder {
     cursor: pointer;
 }
 
-.app-version {
+.app-version-wrap {
     text-align: center;
+}
+
+.app-version {
+    min-height: 32px;
+    padding: 0.25rem 0.75rem;
+    border: none;
+    background: none;
     font-size: 0.7rem;
     color: #5a5a5a;
     letter-spacing: 0.05em;
     font-variant-numeric: tabular-nums;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+/* これまでの変更 */
+.cl-list {
+    margin-top: 0.25rem;
+}
+
+.cl-entry {
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.cl-entry:last-child {
+    border-bottom: none;
+}
+
+.cl-entry h3 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-size: 0.95rem;
+}
+
+.cl-date {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--muted-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.cl-entry ul {
+    margin: 0.35rem 0 0;
+    padding-left: 1.2em;
+    font-size: 0.85rem;
+    line-height: 1.6;
 }
 
 /* ---------- 表示画面 ---------- */
@@ -1002,6 +1047,10 @@ textarea::placeholder {
     border-radius: 24px;
     font-size: 0.9rem;
     font-weight: 700;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    white-space: pre-line;
+    line-height: 1.5;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
     opacity: 0;
     transition: opacity 0.25s, transform 0.25s;

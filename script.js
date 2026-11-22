@@ -82,7 +82,7 @@ const store = {
     },
 };
 
-// 接頭辞なしで保存していた v1.2.4 以前のデータを引き継ぐ（1回だけ）。
+// 接頭辞なしで保存していた v1.6（旧 1.2.4）以前のデータを引き継ぐ（1回だけ）。
 // 同じ名前を他のアプリが使っている可能性があるので、形が合うものだけ取り込み、元のデータは消さない。
 (function migrateOldStorage() {
     try {
@@ -1289,7 +1289,7 @@ async function share() {
 /* ---------- トースト ---------- */
 
 let toastTimer = null;
-function toast(message) {
+function toast(message, ms = 2000) {
     el.toast.textContent = message;
     el.toast.hidden = false;
     el.toast.classList.add('show');
@@ -1297,7 +1297,65 @@ function toast(message) {
     toastTimer = setTimeout(() => {
         el.toast.classList.remove('show');
         setTimeout(() => { el.toast.hidden = true; }, 300);
-    }, 2000);
+    }, ms);
+}
+
+/* ---------- これまでの変更・更新のお知らせ ---------- */
+
+const appHistory = () => (Array.isArray(self.APP_HISTORY) ? self.APP_HISTORY : []);
+
+function openChangelog() {
+    const dialog = $('changelog-dialog');
+    const frag = document.createDocumentFragment();
+    for (const entry of appHistory()) {
+        const sec = document.createElement('section');
+        sec.className = 'cl-entry';
+        const head = document.createElement('h3');
+        const ver = document.createElement('span');
+        ver.className = 'cl-version';
+        ver.textContent = `v${entry.version}`;
+        const date = document.createElement('span');
+        date.className = 'cl-date';
+        date.textContent = entry.date;
+        head.append(ver, date);
+        const ul = document.createElement('ul');
+        for (const c of entry.changes) {
+            const li = document.createElement('li');
+            li.textContent = c;
+            ul.appendChild(li);
+        }
+        sec.append(head, ul);
+        frag.appendChild(sec);
+    }
+    $('cl-list').replaceChildren(frag);
+    if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+        dialog.scrollTop = 0;
+    } else {
+        alert(appHistory().map((e) => `v${e.version}（${e.date}）\n${e.changes.map((c) => `・${c}`).join('\n')}`).join('\n\n'));
+    }
+}
+
+function bindChangelog() {
+    const dialog = $('changelog-dialog');
+    $('app-version').addEventListener('click', openChangelog);
+    $('cl-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+    });
+}
+
+// 前に開いたときとバージョンが違えば、新しいバージョンと変わった所を数秒出す
+function showUpdateNotice() {
+    const current = self.APP_VERSION;
+    const seen = store.get('seenVersion', null);
+    store.set('seenVersion', current);
+    // 初めて使う人には出さない（seenVersion を付ける前から使っている人は、設定や履歴が残っているので出す）
+    const usedBefore = ['settings', 'history', 'favorites', 'lastText'].some((k) => store.get(k, null) !== null);
+    if (seen === current || (seen === null && !usedBefore)) return;
+    const entry = appHistory().find((e) => e.version === current);
+    if (!entry) return;
+    toast(`v${current} に更新しました\n${entry.changes.map((c) => `・${c}`).join('\n')}`, 6000);
 }
 
 /* =========================================================
@@ -1563,6 +1621,7 @@ function init() {
     bindLists();
     bindVoiceInput();
     bindDisplayGestures();
+    bindChangelog();
 
     el.textInput.addEventListener('input', () => { onTextChanged(); renderLists(); });
     el.textInput.addEventListener('keydown', (e) => {
@@ -1597,6 +1656,7 @@ function init() {
     } else {
         updatePreview();
         if (matchMedia('(pointer: fine)').matches) el.textInput.focus();
+        showUpdateNotice();
     }
 
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
