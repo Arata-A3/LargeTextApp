@@ -1085,7 +1085,10 @@ function bindColorDialog() {
         saveSettings();
     });
 
-    if ('EyeDropper' in window) {
+    // Android の Chrome は EyeDropper があると答えるのに使えないので、マウスのある PC だけで出す
+    const isMobile = navigator.userAgentData?.mobile ?? /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+    const hasMouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if ('EyeDropper' in window && !isMobile && hasMouse) {
         el.cdEyedropper.hidden = false;
         el.cdEyedropper.addEventListener('click', pickFromScreen);
     }
