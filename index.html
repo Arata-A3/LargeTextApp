@@ -183,6 +183,11 @@
                 <div id="cd-theme" class="cd-swatches"></div>
             </section>
 
+            <section id="cd-quick-section" class="cd-section">
+                <h3>開いたときの色から変える</h3>
+                <div id="cd-quick" class="cd-quick"></div>
+            </section>
+
             <section class="cd-section">
                 <h3>微調整</h3>
                 <div id="cd-adjust" class="cd-adjust"></div>
@@ -190,7 +195,13 @@
 
             <section class="cd-section">
                 <h3>ほかの色</h3>
-                <label class="cd-picker-label"><input type="color" id="cd-picker"><span>色を選ぶ</span></label>
+                <div class="cd-other">
+                    <label class="cd-picker-label"><input type="color" id="cd-picker"><span>色を選ぶ</span></label>
+                    <button id="cd-eyedropper" class="cd-eyedropper" type="button" hidden>
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5a2.8 2.8 0 0 1 4 4l-1.5 1.5-4-4z"/><path d="M13 6l5 5"/><path d="M15.5 8.5L7 17l-3 1 1-3 8.5-8.5"/></svg>
+                        <span>画面から色を取る</span>
+                    </button>
+                </div>
             </section>
 
             <div class="cd-actions">

@@ -442,10 +442,17 @@ textarea::placeholder {
     border-radius: 10px;
     border: 2px solid #555;
     cursor: pointer;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    font-size: 1.25rem;
+    font-weight: 900;
+    line-height: 1;
 }
 
 .cd-swatch[aria-pressed="true"],
-.cd-same-item[aria-pressed="true"] {
+.cd-same-item[aria-pressed="true"],
+.cd-quick-item[aria-pressed="true"] .cd-quick-sample {
     border-color: var(--primary-color);
     box-shadow: 0 0 0 3px rgba(187, 134, 252, 0.35);
 }
@@ -474,6 +481,42 @@ textarea::placeholder {
     height: 24px;
     border-radius: 50%;
     border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+/* 早見: 見本の「あ」と名前を縦に並べる */
+.cd-quick {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+    gap: 0.4rem;
+}
+
+.cd-quick-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+.cd-quick-sample {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    border: 2px solid #555;
+    display: grid;
+    place-items: center;
+    font-size: 1.25rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.cd-quick-name {
+    font-size: 0.7rem;
+    color: var(--muted-color);
+    white-space: nowrap;
 }
 
 /* 微調整: 上の段に名前と [ − 数値 ＋ ]、下の段にスライダーを全幅 */
@@ -597,6 +640,30 @@ textarea::placeholder {
 
 @media (pointer: coarse) {
     .cd-slider { --thumb: 28px; --hit: 48px; }
+}
+
+.cd-other {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+}
+
+.cd-eyedropper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 40px;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--surface-2);
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.cd-eyedropper[hidden] {
+    display: none;
 }
 
 .cd-picker-label {

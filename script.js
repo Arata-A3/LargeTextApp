@@ -167,7 +167,10 @@ const el = {
     cdSame: $('cd-same'),
     cdTheme: $('cd-theme'),
     cdAdjust: $('cd-adjust'),
+    cdQuickSection: $('cd-quick-section'),
+    cdQuick: $('cd-quick'),
     cdPicker: $('cd-picker'),
+    cdEyedropper: $('cd-eyedropper'),
     cdRevert: $('cd-revert'),
     cdReset: $('cd-reset'),
     speedField: $('speed-field'),
@@ -773,11 +776,20 @@ function applyPanelColor(hex, { save = true, fromAdjust = false } = {}) {
     renderColorPanel();
 }
 
+// 見本は色の四角ではなく、その色を当てた「あ」で見せる（文字の色なら今の背景の上に、背景の色なら今の文字の色で）
+function paintSample(node, hex) {
+    const s = state.settings;
+    const onBg = colorPanel.target === 'bg';
+    node.style.backgroundColor = onBg ? hex : s.bg;
+    node.style.color = onBg ? s.fg : hex;
+}
+
 function colorButton(hex, label, onPick) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'cd-swatch';
-    b.style.backgroundColor = hex;
+    b.textContent = 'あ';
+    paintSample(b, hex);
     b.dataset.color = hex;
     b.title = label;
     b.setAttribute('aria-label', label);
@@ -802,7 +814,9 @@ function buildColorPanelLists() {
     el.cdSame.replaceChildren(...others.map((k) => {
         const b = colorButton(s[k], `${COLOR_TARGETS[k].name}と同じ色 ${s[k]}`, (hex) => applyPanelColor(hex));
         b.className = 'cd-same-item';
+        b.textContent = '';
         b.style.backgroundColor = '';
+        b.style.color = '';
         const dot = document.createElement('span');
         dot.className = 'cd-dot';
         dot.style.backgroundColor = s[k];
@@ -813,6 +827,78 @@ function buildColorPanelLists() {
     }));
 
     el.cdTheme.replaceChildren(...THEME_COLORS.map((c) => colorButton(c, `テーマの色 ${c}`, (hex) => applyPanelColor(hex))));
+
+    buildQuickButtons();
+}
+
+// 早見: 開いたときの色を元に、よく使う変え方を当てた見本（同じ色になるものは出さない）
+const QUICK_DEFS = [
+    { name: '元の色', make: (c) => c },
+    { name: '明るく', make: (c) => ({ ...c, l: Math.min(100, c.l + 15) }) },
+    { name: '暗く', make: (c) => ({ ...c, l: Math.max(0, c.l - 15) }) },
+    { name: '鮮やかに', make: (c) => ({ ...c, s: Math.min(100, c.s + 25) }) },
+    { name: 'くすみ', make: (c) => ({ ...c, s: Math.max(0, c.s - 30) }) },
+    { name: '白黒', make: (c) => ({ ...c, s: 0 }) },
+    { name: '反対の色', make: (c) => ({ ...c, h: (c.h + 180) % 360 }) },
+];
+
+function buildQuickButtons() {
+    const base = hslFor(colorPanel.opened[colorPanel.target]);
+    const seen = new Set();
+    const buttons = [];
+    for (const def of QUICK_DEFS) {
+        const hsl = def.make({ ...base });
+        const hex = hslToHex(hsl.h, hsl.s, hsl.l);
+        if (seen.has(hex)) continue;
+        seen.add(hex);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cd-quick-item';
+        b.dataset.color = hex;
+        b.setAttribute('aria-label', `${def.name} ${hex}`);
+        const sample = document.createElement('span');
+        sample.className = 'cd-quick-sample';
+        sample.textContent = 'あ';
+        paintSample(sample, hex);
+        const name = document.createElement('span');
+        name.className = 'cd-quick-name';
+        name.textContent = def.name;
+        b.append(sample, name);
+        b.addEventListener('click', () => {
+            // 数値は計算した値をそのまま使う（灰色でも色合いを残すため）
+            colorPanel.hsl = { ...hsl };
+            hslMemo.set(hex, { ...hsl });
+            colorPanel.tuned = def.name !== '元の色';
+            applyPanelColor(hex, { fromAdjust: true });
+        });
+        buttons.push(b);
+    }
+    // 元の色しか作れない（白・黒など）ときは段ごと隠す
+    el.cdQuickSection.hidden = buttons.length < 2;
+    el.cdQuick.replaceChildren(...buttons);
+}
+
+// スポイト: EyeDropper が使えるブラウザ（PC の Chrome・Edge）だけ
+function parseEyedropperColor(v) {
+    const hex = normalizeHex(v);
+    if (hex) return hex;
+    const m = typeof v === 'string' && v.match(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/);
+    if (!m) return null;
+    return `#${m.slice(1, 4).map((n) => Number(n).toString(16).padStart(2, '0')).join('')}`;
+}
+
+async function pickFromScreen() {
+    try {
+        const { sRGBHex } = await new window.EyeDropper().open();
+        const hex = parseEyedropperColor(sRGBHex);
+        if (!hex) { toast('色を取れませんでした'); return; }
+        addRecentColor(hex);
+        applyPanelColor(hex);
+        buildColorPanelLists();
+        renderColorPanel();
+    } catch (e) {
+        if (e?.name !== 'AbortError') toast('色を取れませんでした');
+    }
 }
 
 function buildAdjustRows() {
@@ -991,11 +1077,18 @@ function bindColorDialog() {
     });
     // Esc・閉じるボタン・外側のどれで閉じても通る
     el.colorDialog.addEventListener('close', () => {
+        // close は少し遅れて届く。閉じてすぐ開き直したときに、開き直した状態を消さない
+        if (el.colorDialog.open) return;
         const hex = state.settings[colorPanel.target];
         if (colorPanel.tuned && hex !== colorPanel.opened?.[colorPanel.target]) addRecentColor(hex);
         colorPanel.tuned = false;
         saveSettings();
     });
+
+    if ('EyeDropper' in window) {
+        el.cdEyedropper.hidden = false;
+        el.cdEyedropper.addEventListener('click', pickFromScreen);
+    }
 
     el.cdPicker.addEventListener('input', () => {
         const hex = normalizeHex(el.cdPicker.value);
