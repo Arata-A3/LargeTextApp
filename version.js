@@ -1,8 +1,13 @@
 // アプリのバージョンと変更の記録（更新するたびに上げて、APP_HISTORY の先頭に足す）
 // 画面下の表示・変更の一覧・更新のお知らせ・Service Worker のキャッシュ名がこの値を使う
-self.APP_VERSION = '1.11';
+self.APP_VERSION = '1.12';
 
 self.APP_HISTORY = [
+    {
+        version: '1.12', date: '2026-11-29', changes: [
+            'このアプリが新しくなったとき、同じ場所で公開しているほかのアプリや PocketPagesPortal のオフライン用の保存まで消していたのを直した',
+        ],
+    },
     {
         version: '1.11', date: '2026-11-23', changes: [
             'スマホでは使えない「画面から色を取る」ボタンを出さないように',
