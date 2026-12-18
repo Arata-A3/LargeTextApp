@@ -1,6 +1,6 @@
 {
   "name": "大文字表示",
-  "short_name": "大文字",
+  "short_name": "大文字表示",
   "description": "入力した文字を画面いっぱいに大きく表示して、相手に見せるためのアプリ",
   "lang": "ja",
   "start_url": "./index.html",
